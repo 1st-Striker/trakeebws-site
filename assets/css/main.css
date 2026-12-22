@@ -114,7 +114,7 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 .site-header img { display: block; height: auto; width: 7.5rem; }
 
-.site-nav { display: flex; gap: clamp(0.75rem, 2.2vw, 2rem); }
+.site-nav { display: flex; margin-left: auto; gap: clamp(0.75rem, 2.2vw, 2rem); }
 
 .site-nav a,
 .site-nav button {
@@ -132,6 +132,20 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 .site-nav a:hover,
 .site-nav button:hover { color: var(--amber-light); }
+
+.social-icons { display: flex; margin-right: -0.75rem; }
+
+.social-icons a {
+	align-items: center;
+	display: flex;
+	font-size: 1.35rem;
+	height: 2.75rem;
+	justify-content: center;
+	text-decoration: none;
+	width: 2.75rem;
+}
+
+.social-icons a:hover { color: var(--amber-light); }
 
 .hero-foot {
 	align-items: center;
@@ -200,30 +214,41 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 .contact p { color: var(--mat-soft); font-size: 1.1rem; margin: 1rem 0 1.75rem; }
 
-.contact-foot {
+.contact-main {
 	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1rem 2rem;
-	justify-content: space-between;
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 5rem);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+}
+
+.contact small {
+	color: var(--mat-soft);
+	display: block;
+	font-size: 0.9rem;
 	margin-top: var(--section-space);
 }
 
-.contact-foot small { color: var(--mat-soft); font-size: 0.9rem; }
-
-.social { display: flex; gap: 0.25rem; margin-left: -0.75rem; }
-
-.social a {
-	align-items: center;
-	display: flex;
-	font-size: 1.35rem;
-	height: 2.75rem;
-	justify-content: center;
-	text-decoration: none;
-	width: 2.75rem;
+.social-links {
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-top: 1.25rem;
 }
 
-.social a:hover { color: var(--amber-light); }
+.social-links a {
+	align-items: center;
+	background: #4a4552;
+	border-radius: var(--radius);
+	display: flex;
+	font-weight: 600;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	padding: 0.5rem 1rem;
+	text-decoration: none;
+}
+
+.social-links a:hover { background: #625c6b; }
+.social-links .fab { color: var(--amber-light); font-size: 1.5rem; text-align: center; width: 1.75rem; }
 
 .whatsapp-float {
 	align-items: center;
@@ -268,6 +293,10 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 @media (max-width: 700px) {
 	.service-list { grid-template-columns: minmax(0, 1fr); }
+	.contact-main { grid-template-columns: minmax(0, 1fr); }
+
+	/* No room beside the menu: phones get the named links under Contact */
+	.social-icons { display: none; }
 }
 
 @media (max-width: 480px) {
