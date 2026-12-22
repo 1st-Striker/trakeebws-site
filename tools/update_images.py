@@ -5,19 +5,20 @@
 Gallery:  images/gallery/1.jpg to 15.jpg (gaps are fine; .png and .webp work)
 Services: images/services/3d-printing, product-design and prototyping
 
-For each gallery photo the script picks the tile size that cuts off the least
-and keeps it sharpest, crops around the busiest part of the picture, and
-rewrites the gallery list in index.html. The cropped copies go to images/built;
+Each tile in the gallery gets the photo that fits it best: the least cut off and
+the sharpest. The script crops the photos around the centre and rewrites the
+gallery list in index.html. The cropped copies go to images/built;
 the photos you added are never changed. Needs Pillow: pip install pillow
 """
 
 import re
 import sys
 from html import escape
+from itertools import cycle
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageFilter, ImageOps
+    from PIL import Image, ImageOps
 except ImportError:
     sys.exit("Pillow is missing. Install it with: pip install pillow")
 
@@ -33,15 +34,18 @@ SERVICE_SIZE = (992, 720)
 ZOOM_SIZE = (1920, 1920)
 TYPES = (".jpg", ".jpeg", ".png", ".webp")
 
-# Output size of each tile: twice its largest size on screen (see gallery.css)
+# Output size of each tile: twice its largest size on screen (see main.css)
 TILES = {
     "small": (786, 544),
     "big": (1596, 1112),
     "tall": (786, 1112),
     "wide": (1596, 544),
 }
-# About how much of the gallery should be each size, so it stays mixed
-SHARE = {"big": 0.2, "tall": 0.1, "wide": 0.1}
+# The gallery repeats these blocks. Each one fills both rows, so there are no gaps
+BLOCKS = (
+    ("small", "small"), ("big",), ("wide", "small", "small"), ("tall",),
+    ("small", "small"), ("big",), ("small", "small"),
+)
 
 
 def stop(message):
@@ -69,11 +73,17 @@ def open_photo(path):
             if source.getexif().get_ifd(0x8825):
                 print(f"  Note: {path.name} contains the GPS location where it was taken.")
             photo = ImageOps.exif_transpose(source)
+            # Keep the colour profile, or iPhone photos look washed out
+            in_colour = source.mode in ("RGB", "RGBA", "P")
+            profile = source.info.get("icc_profile") if in_colour else None
             if photo.mode in ("RGBA", "LA", "P"):
                 photo = photo.convert("RGBA")
                 white = Image.new("RGBA", photo.size, "white")
                 photo = Image.alpha_composite(white, photo)
-            return photo.convert("RGB")
+            photo = photo.convert("RGB")
+            photo.thumbnail((3200, 3200))  # plenty for every tile, and saves memory
+            photo.info = {"icc_profile": profile}
+            return photo
     except OSError as error:
         stop(f"{path.name} could not be opened: {error}")
 
@@ -93,96 +103,36 @@ def tile_cost(photo, tile):
     return cut_off + blur
 
 
-def pick_tiles(photos):
-    """Choose a tile per photo with the lowest total cost.
+def arrange(photos):
+    """The gallery in order, as (photo number, tile size)."""
+    tiles = []
+    for block in cycle(BLOCKS):
+        left = len(photos) - len(tiles)
+        if not left:
+            break
+        tiles += block if len(block) <= left else ("big",)
 
-    Small tiles stack in pairs, and a wide tile needs a pair under it, so only
-    mixes that leave no gaps are allowed.
-    """
-    best = {(0, 0, 0): (0, ())}  # (big, tall, wide) -> cost, tiles so far
-    for photo in photos:
-        costs = {tile: tile_cost(photo, tile) for tile in TILES}
-        step = {}
-        for (big, tall, wide), (cost, tiles) in best.items():
-            for tile in TILES:
-                key = (big + (tile == "big"), tall + (tile == "tall"), wide + (tile == "wide"))
-                option = (cost + costs[tile], tiles + (tile,))
-                if key not in step or option[0] < step[key][0]:
-                    step[key] = option
-        best = step
-
-    total = len(photos)
-    mixes = []
-    for (big, tall, wide), (cost, tiles) in best.items():
-        spare = total - big - tall - wide - 2 * wide
-        if spare < 0 or spare % 2:
-            continue
-        uneven = sum(
-            abs(count - SHARE[tile] * total)
-            for tile, count in (("big", big), ("tall", tall), ("wide", wide))
-        )
-        mixes.append((cost + 0.5 * uneven, tiles))
-    return min(mixes)[1]
-
-
-def arrange(numbers, tiles):
-    """Order the photos so blocks of the same kind are kept apart."""
-    waiting = {tile: [n for n, t in zip(numbers, tiles) if t == tile] for tile in TILES}
-    small = waiting["small"]
-    blocks = {"pair": [], "big": [], "wide": [], "tall": []}
-    blocks["wide"] = [[(n, "wide")] for n in waiting["wide"]]
-    pairs = [[(n, "small") for n in small[i:i + 2]] for i in range(0, len(small), 2)]
-    for block in reversed(blocks["wide"]):
-        block.extend(pairs.pop())
-    blocks["pair"] = pairs
-    blocks["big"] = [[(n, "big")] for n in waiting["big"]]
-    blocks["tall"] = [[(n, "tall")] for n in waiting["tall"]]
-
-    order, last = [], None
-    while any(blocks.values()):
-        kinds = [kind for kind in blocks if blocks[kind] and kind != last]
-        last = max(kinds, key=lambda kind: len(blocks[kind])) if kinds else last
-        order.extend(blocks[last].pop(0))
-    return order
-
-
-def busiest_start(edges, length, window):
-    """Where a window should start to hold the most detail, leaning to the centre."""
-    spare = length - window
-    if spare <= 0:
-        return 0
-    sums = [0]
-    for value in edges:
-        sums.append(sums[-1] + value)
-    everything = sums[-1] or 1
-
-    def score(start):
-        a, b = (round(x * len(edges) / length) for x in (start, start + window))
-        off_centre = abs(start - spare / 2) / (spare / 2)
-        return (sums[b] - sums[a]) / everything - 0.08 * off_centre
-
-    return max((round(spare * i / 40) for i in range(41)), key=score)
+    # The odd shapes choose first, as fewer photos suit them
+    waiting, chosen = list(photos), {}
+    for shape in ("tall", "wide", "big", "small"):
+        for place, tile in enumerate(tiles):
+            if tile == shape:
+                best = min(waiting, key=lambda number: tile_cost(photos[number], tile))
+                waiting.remove(best)
+                chosen[place] = best
+    return [(chosen[place], tile) for place, tile in enumerate(tiles)]
 
 
 def crop(photo, size):
-    width, height = crop_size(photo, size)
-    outline = photo.convert("L")
-    outline.thumbnail((400, 400))
-    # The filter marks the picture's own border as an edge, so trim it
-    outline = ImageOps.expand(ImageOps.crop(outline.filter(ImageFilter.FIND_EDGES), 2), 2)
-    columns = list(outline.resize((outline.width, 1), Image.BOX).tobytes())
-    rows = list(outline.resize((1, outline.height), Image.BOX).tobytes())
-    left = busiest_start(columns, photo.width, width)
-    top = busiest_start(rows, photo.height, height)
-    result = photo.crop((left, top, left + width, top + height))
-    if width > size[0]:
-        result = result.resize(size, Image.LANCZOS)
-    return result
+    # Never enlarge a small photo: the browser does that
+    return ImageOps.fit(photo, min(size, crop_size(photo, size)), Image.LANCZOS)
 
 
 def save(photo, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    photo.save(path, quality=84, optimize=True, progressive=True)
+    photo.save(
+        path, quality=84, optimize=True, progressive=True, icc_profile=photo.info["icc_profile"]
+    )
 
 
 def read_captions():
@@ -197,13 +147,10 @@ def read_captions():
 
 
 def main():
-    found = find_photos(GALLERY)
     numbered = {}
-    for name, path in found.items():
-        if not name.isdecimal() or not 1 <= int(name) <= MAX_PHOTOS:
+    for name, path in find_photos(GALLERY).items():
+        if name not in map(str, range(1, MAX_PHOTOS + 1)):
             stop(f"Gallery photos are named 1 to {MAX_PHOTOS}, but found {path.name}.")
-        if int(name) in numbered:
-            stop(f"{numbered[int(name)].name} and {path.name} are the same number. Keep one.")
         numbered[int(name)] = path
     if not numbered:
         stop("There are no numbered photos in images/gallery.")
@@ -220,11 +167,10 @@ def main():
         stop("The gallery:start and gallery:end markers are missing from index.html.")
 
     # Open everything first, so a bad file stops the script before it writes
-    numbers = sorted(numbered)
-    photos = {n: open_photo(numbered[n]) for n in numbers}
+    photos = {number: open_photo(numbered[number]) for number in sorted(numbered)}
     services = {name: open_photo(service_files[name]) for name in SERVICE_NAMES}
     captions = read_captions()
-    order = arrange(numbers, pick_tiles([photos[n] for n in numbers]))
+    order = arrange(photos)
 
     for old in (BUILT / "gallery").glob("*.jpg"):
         old.unlink()
