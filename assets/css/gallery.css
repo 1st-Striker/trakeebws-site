@@ -1,0 +1,117 @@
+/* Gallery: a self-moving grid, two rows high, with mixed tile sizes.
+   Add a tile by adding an <li class="tile ..."> in index.html:
+     (no extra class)  small: 2 columns x 1 row
+     tile-wide         4 columns x 1 row
+     tile-tall         2 columns x 2 rows
+     tile-big          4 columns x 2 rows
+   Every column must be filled top to bottom, so small tiles go in pairs. */
+
+.gallery-track {
+	--tile-row: clamp(7.5rem, min(38vw, 25svh), 17rem);
+	display: grid;
+	gap: 0.75rem;
+	grid-auto-columns: calc(var(--tile-row) * 0.7);
+	grid-auto-flow: column;
+	grid-template-rows: repeat(2, var(--tile-row));
+	list-style: none;
+	margin: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	padding: 0;
+}
+
+/* Set by gallery.js once the endless loop is running */
+.gallery-track.is-looping { scrollbar-width: none; }
+.gallery-track.is-looping::-webkit-scrollbar { display: none; }
+
+.tile { grid-column: span 2; grid-row: span 1; }
+.tile-wide { grid-column: span 4; }
+.tile-tall { grid-row: span 2; }
+.tile-big  { grid-column: span 4; grid-row: span 2; }
+
+.tile button {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	background: #423d49;
+	border: 0;
+	cursor: zoom-in;
+	display: block;
+	height: 100%;
+	overflow: hidden;
+	padding: 0;
+	touch-action: pan-x pan-y;
+	user-select: none;
+	width: 100%;
+}
+
+.tile button:focus-visible { outline-offset: -5px; outline-width: 5px; }
+.is-dragging .tile button { cursor: grabbing; }
+
+.tile img {
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+	width: 100%;
+}
+
+/* Buttons for the gallery and the zoom view */
+
+.gallery-controls { display: flex; gap: 0.5rem; }
+.gallery-controls[hidden] { display: none; }
+
+.gallery-button {
+	align-items: center;
+	background: #4a4552;
+	border: 0;
+	border-radius: var(--radius);
+	color: #fff;
+	cursor: pointer;
+	display: inline-flex;
+	height: 3rem;
+	justify-content: center;
+	padding: 0;
+	width: 3rem;
+}
+
+.gallery-button:hover { background: #625c6b; }
+.gallery-button svg { height: 1.25rem; width: 1.25rem; }
+
+.icon-play { display: none; }
+.is-paused .icon-play { display: block; }
+.is-paused .icon-pause { display: none; }
+
+/* Zoom view */
+
+.zoom {
+	background: transparent;
+	border: 0;
+	color: #fff;
+	height: 100dvh;
+	max-height: none;
+	max-width: none;
+	padding: 0;
+	width: 100vw;
+}
+
+.zoom::backdrop { background: rgba(24, 22, 27, 0.97); }
+
+.zoom[open] {
+	align-items: center;
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	justify-content: center;
+}
+
+/* --natural is the photo's own width: small photos are not blown up past 1.6x */
+.zoom img {
+	display: block;
+	max-height: 74dvh;
+	max-width: 92vw;
+	object-fit: contain;
+	width: calc(var(--natural, 1200) * 1.6px);
+}
+
+.zoom p { max-width: 60ch; padding-inline: 1.25rem; text-align: center; }
+.zoom-controls { display: flex; gap: 0.5rem; }
