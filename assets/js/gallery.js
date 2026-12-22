@@ -15,7 +15,8 @@
 	var zoom = document.querySelector('.zoom');
 	var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-	/* Endless loop: one copy of the tiles before the real ones, one after */
+	/* Endless loop: a copy of the tiles before the real ones, and as many after
+	   as it takes to fill the screen (more when there are only a few photos) */
 
 	var originals = Array.prototype.slice.call(track.children);
 
@@ -31,11 +32,9 @@
 	}
 
 	track.insertBefore(copyTiles(), originals[0]);
-	track.appendChild(copyTiles());
 	track.classList.add('is-looping');
 	controls.hidden = false;
 
-	var tiles = Array.prototype.slice.call(track.children);
 	var loop = 0;             // width of one set of tiles
 	var position = 0;
 	var written = 0;          // last scrollLeft set here, to notice other scrolling
@@ -47,7 +46,11 @@
 
 	function measure() {
 		var progress = loop ? position / loop : 1;
-		loop = originals[0].offsetLeft - tiles[0].offsetLeft;
+		loop = originals[0].offsetLeft - track.children[0].offsetLeft;
+		var sets = track.children.length / originals.length;
+		for (; loop > 0 && (sets - 2) * loop < track.clientWidth; sets++) {
+			track.appendChild(copyTiles());
+		}
 		position = progress * loop;
 		write();
 	}
@@ -184,10 +187,11 @@
 	function show(index) {
 		current = (index + originals.length) % originals.length;
 		var source = originals[current].querySelector('img');
-		zoomImage.src = source.src;
-		zoomImage.width = source.getAttribute('width');
-		zoomImage.height = source.getAttribute('height');
-		zoomImage.style.setProperty('--natural', source.getAttribute('width'));
+		// The zoom file is the whole photo, not the part cropped for the tile
+		zoomImage.src = source.dataset.zoom;
+		zoomImage.width = source.dataset.zoomWidth;
+		zoomImage.height = source.dataset.zoomHeight;
+		zoomImage.style.setProperty('--natural', source.dataset.zoomWidth);
 		zoomImage.alt = source.alt;
 		zoomText.textContent = source.alt;
 	}
@@ -200,7 +204,7 @@
 
 		opener = button;
 		openedByKeyboard = !event.detail;
-		show(tiles.indexOf(button.parentNode) % originals.length);
+		show(Array.prototype.indexOf.call(track.children, button.parentNode) % originals.length);
 		var from = button.getBoundingClientRect();
 		zoom.showModal();
 

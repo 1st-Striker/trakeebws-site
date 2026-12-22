@@ -1,10 +1,11 @@
 /* Gallery: a self-moving grid, two rows high, with mixed tile sizes.
-   Add a tile by adding an <li class="tile ..."> in index.html:
-     (no extra class)  small: 2 columns x 1 row
-     tile-wide         4 columns x 1 row
-     tile-tall         2 columns x 2 rows
-     tile-big          4 columns x 2 rows
-   Every column must be filled top to bottom, so small tiles go in pairs. */
+   To change the photos, see "Changing the photos" in README.txt. The script
+   there picks one of these sizes for each photo:
+     tile              small: 2 columns x 1 row
+     tile tile-wide    4 columns x 1 row
+     tile tile-tall    2 columns x 2 rows
+     tile tile-big     4 columns x 2 rows
+   If you change the shapes, change TILES in tools/update_images.py to match. */
 
 .gallery-track {
 	--tile-row: clamp(7.5rem, min(38vw, 25svh), 17rem);

@@ -1,0 +1,12 @@
+# One line per photo: number = what the photo shows.
+# Shown under the photo when it is zoomed in, and read out by screen readers.
+1 = Engraved wooden keychains in a black gift box
+2 = Exploded view of a housing with an orange gear, bearings and bolts
+3 = Black and orange Trakeeb logo signs in two sizes
+4 = Triangular wooden keychain with a black and orange logo inlay
+5 = 3D printed parts, a toy robot and filament spools
+6 = Cardboard boxes printed with the Trakeeb logo
+7 = Engraved wooden keychain
+8 = Beige and black device enclosure with a clear window on top
+9 = Metal part being 3D scanned beside its CAD model
+10 = Smaller version of the beige and black enclosure
