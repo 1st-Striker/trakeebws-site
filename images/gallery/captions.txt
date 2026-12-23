@@ -14,4 +14,4 @@
 12 = Two model vacuum pumps in grey and red
 13 = White 3D printed model car held in a hand
 14 = Model metro station with a train, escalator and ticket gates
-15 = Gold and white site model seen from above
+15 = 3D printed Mazinger robot figure with a raised fist
