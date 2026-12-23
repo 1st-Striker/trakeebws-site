@@ -67,23 +67,27 @@ def find_photos(folder):
     return photos
 
 
+def load_photo(path):
+    with Image.open(path) as source:
+        if source.getexif().get_ifd(0x8825):
+            print(f"  Note: {path.name} contains the GPS location where it was taken.")
+        photo = ImageOps.exif_transpose(source)
+        # Keep the colour profile, or iPhone photos look washed out
+        in_colour = source.mode in ("RGB", "RGBA", "P")
+        profile = source.info.get("icc_profile") if in_colour else None
+        if photo.mode in ("RGBA", "LA", "P"):
+            photo = photo.convert("RGBA")
+            white = Image.new("RGBA", photo.size, "white")
+            photo = Image.alpha_composite(white, photo)
+        photo = photo.convert("RGB")
+        photo.thumbnail((3200, 3200))  # plenty for every tile, and saves memory
+        photo.info = {"icc_profile": profile}
+        return photo
+
+
 def open_photo(path):
     try:
-        with Image.open(path) as source:
-            if source.getexif().get_ifd(0x8825):
-                print(f"  Note: {path.name} contains the GPS location where it was taken.")
-            photo = ImageOps.exif_transpose(source)
-            # Keep the colour profile, or iPhone photos look washed out
-            in_colour = source.mode in ("RGB", "RGBA", "P")
-            profile = source.info.get("icc_profile") if in_colour else None
-            if photo.mode in ("RGBA", "LA", "P"):
-                photo = photo.convert("RGBA")
-                white = Image.new("RGBA", photo.size, "white")
-                photo = Image.alpha_composite(white, photo)
-            photo = photo.convert("RGB")
-            photo.thumbnail((3200, 3200))  # plenty for every tile, and saves memory
-            photo.info = {"icc_profile": profile}
-            return photo
+        return load_photo(path)
     except OSError as error:
         stop(f"{path.name} could not be opened: {error}")
 

@@ -1,4 +1,25 @@
-Changing the photos
+The Showroom page
+
+Every folder in "showroom" is a group on the Showroom page. The folder name is the
+group's title. No code is needed:
+
+1. Put photos straight into a group's folder, or make a new folder for a new group.
+   Any file name works. JPG, PNG and WebP; save iPhone HEIC photos as JPG first.
+2. Optional: describe them in main.txt in the same folder, one line per photo:
+       image name = caption = description
+   The description can be left out. Photos appear in the order of these lines,
+   and photos without a line come after them.
+3. Push to main (or upload the files on github.com). GitHub then updates the
+   Showroom page by itself after a minute or two: see the Actions tab.
+
+To choose the order of the groups, start folder names with a number, such as
+"1 - Architectural models". The number is not shown on the website.
+To see the page on your own computer first, run: python tools/update_showroom.py
+GitHub adds its own commit after yours, so pull before you push again.
+Everything in this project is public, so remove the location from phone photos.
+
+
+Changing the photos on the home page
 
 1. Add or replace photos:
    - Gallery: images/gallery, named 1.jpg to 15.jpg. Gaps in the numbers are fine.

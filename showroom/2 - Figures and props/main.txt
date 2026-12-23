@@ -1,0 +1,5 @@
+# image name = caption = description (optional)
+mazinger-robot =
+baby-dragon =
+katana =
+prize-wheel-and-duck =

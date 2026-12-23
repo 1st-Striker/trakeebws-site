@@ -1,0 +1,47 @@
+# Rebuilds the Showroom page when photos or texts in showroom/ change on main
+name: Update the Showroom page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - showroom/**
+      - tools/**
+      - .github/workflows/showroom.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: showroom
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pillow==12.2.0
+      - run: python tools/update_showroom.py
+      - name: Publish the new page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add showroom.html images/built/showroom
+          if git diff --cached --quiet; then
+            echo "The page is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the Showroom page"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A commit made here does not start a website update by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

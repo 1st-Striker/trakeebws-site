@@ -103,7 +103,7 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 /* Header: logo and menu, the gallery, then the headline */
 
-.hero { background: var(--mat); color: #fff; overflow: hidden; }
+.hero { background: var(--mat); color: #fff; overflow-x: clip; }
 
 .site-header {
 	align-items: center;
@@ -111,11 +111,13 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 	gap: 1.5rem;
 	justify-content: space-between;
 	padding-block: 1rem;
+	position: relative;
 }
 
 .site-header img { display: block; width: 7.5rem; }
 
-.site-nav { display: flex; margin-left: auto; gap: clamp(0.75rem, 2.2vw, 2rem); }
+.site-menu { align-items: center; display: flex; gap: 1.5rem; }
+.site-nav { display: flex; gap: clamp(0.75rem, 2.2vw, 2rem); }
 
 .site-nav a {
 	color: inherit;
@@ -127,6 +129,17 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 }
 
 .site-nav a:hover { color: var(--amber-light); }
+
+.site-nav [aria-current] {
+	text-decoration: underline var(--amber) 3px;
+	text-underline-offset: 0.5em;
+}
+
+/* Phones only, see "Small screens" */
+.site-header .menu-button { display: none; }
+.menu-button .icon-close,
+.menu-button[aria-expanded="true"] .icon-open { display: none; }
+.menu-button[aria-expanded="true"] .icon-close { display: inline; }
 
 .social-icons { display: flex; margin-right: -0.75rem; }
 
@@ -277,6 +290,38 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 }
 
 .zoom p { max-width: 60ch; padding-inline: 1.25rem; text-align: center; }
+.zoom p span { color: var(--mat-soft); display: block; margin-top: 0.35rem; }
+
+/* Showroom page: whole photos in rows. Each photo takes a share of its row that
+   matches its shape (--ratio, set by tools/update_showroom.py), so nothing is cropped */
+
+.page-title { padding-block: clamp(1rem, 3vw, 2rem) clamp(2rem, 5vw, 3.5rem); }
+.page-title p { color: var(--mat-soft); font-size: 1.1rem; margin-top: 0.75rem; max-width: 60ch; }
+
+.showroom {
+	display: grid;
+	gap: clamp(2.5rem, 6vw, 4.5rem);
+	grid-template-columns: minmax(0, 1fr);
+	padding-block: clamp(2rem, 5vw, 3.5rem) var(--section-space);
+}
+
+.showroom h2 { margin-bottom: 1.25rem; }
+
+.photo-grid {
+	--row: clamp(11rem, 24vw, 19rem);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+/* Fills up the last row, so its photos are not stretched to the full width */
+.photo-grid::after { content: ''; flex: 10 1 0; }
+
+.photo-grid .tile {
+	aspect-ratio: var(--ratio);
+	flex: var(--ratio) 1 calc(var(--row) * var(--ratio));
+	max-width: 100%;
+}
 
 /* Services */
 
@@ -390,8 +435,39 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 	.service-list { grid-template-columns: minmax(0, 1fr); }
 	.contact-main { grid-template-columns: minmax(0, 1fr); }
 
-	/* No room beside the menu: phones get the named links under Contact */
-	.social-icons { display: none; }
+	/* The menu button opens the menu over the page, under the header */
+	.js .menu-button { display: inline-flex; }
+	.js .site-menu { display: none; }
+
+	.js .menu-button[aria-expanded="true"] + .site-menu {
+		background: var(--mat);
+		border-bottom: 3px solid var(--amber);
+		box-shadow: 0 1rem 1.5rem rgba(24, 22, 27, 0.45);
+		display: block;
+		inset: 100% 0 auto;
+		padding: 0 var(--page-gutter) 1rem;
+		position: absolute;
+		z-index: 6;
+	}
+
+	.js .site-nav { display: block; }
+
+	.js .site-nav a {
+		border-top: 1px solid var(--mat-raised);
+		display: block;
+		font-size: 1.2rem;
+		padding-block: 0.9rem;
+		text-align: start;
+	}
+
+	.js .site-menu .social-icons {
+		border-top: 1px solid var(--mat-raised);
+		margin-inline: -0.75rem;
+		padding-top: 0.75rem;
+	}
+
+	/* Without the button there is only room for the links */
+	html:not(.js) .social-icons { display: none; }
 }
 
 @media (max-width: 480px) {

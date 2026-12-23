@@ -22,8 +22,11 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..700&amp;display=swap" />
 		<link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
-		<!-- Raise the v number here or on site.js when that file changes, so browsers fetch the new one -->
-		<link rel="stylesheet" href="assets/css/main.css?v=3" />
+		<!-- Raise the v number here or on site.js when that file changes, so browsers fetch the new one.
+		     Do it in index.html and showroom.html -->
+		<link rel="stylesheet" href="assets/css/main.css?v=4" />
+		<!-- Phones get the menu button only when site.js can open it -->
+		<script>document.documentElement.classList.add('js');</script>
 	</head>
 
 	<body>
@@ -33,16 +36,20 @@
 			<header class="hero">
 				<div class="site-header wrap">
 					<img src="images/logo-trakeeb.png" width="450" height="294" alt="Trakeeb" />
-					<nav class="site-nav" aria-label="Main">
-						<a href="#services">Services</a>
-						<a href="#contact">Contact</a>
-					</nav>
-					<ul class="social-icons" aria-label="Follow us">
-						<li><a href="https://www.tiktok.com/@trakeeb.ws" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a></li>
-						<li><a href="https://youtube.com/@trakeebws" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a></li>
-						<li><a href="https://www.instagram.com/trakeeb.ws" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a></li>
-						<li><a href="https://www.facebook.com/TrakeebWS" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a></li>
-					</ul>
+					<button class="gallery-button menu-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path class="icon-open" d="M3 6h18M3 12h18M3 18h18" /><path class="icon-close" d="M5 5l14 14M19 5 5 19" /></svg></button>
+					<div class="site-menu" id="site-menu">
+						<nav class="site-nav" aria-label="Main">
+							<a href="#services">Services</a>
+							<a href="showroom.html">Showroom</a>
+							<a href="#contact">Contact</a>
+						</nav>
+						<ul class="social-icons" aria-label="Follow us">
+							<li><a href="https://www.tiktok.com/@trakeeb.ws" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a></li>
+							<li><a href="https://youtube.com/@trakeebws" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a></li>
+							<li><a href="https://www.instagram.com/trakeeb.ws" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a></li>
+							<li><a href="https://www.facebook.com/TrakeebWS" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a></li>
+						</ul>
+					</div>
 				</div>
 
 				<!-- Gallery: tile sizes are explained in assets/css/main.css -->
@@ -141,7 +148,7 @@
 		<!-- Zoom view, filled in by site.js -->
 			<dialog class="zoom" aria-label="Photo">
 				<img alt="" />
-				<p aria-live="polite"></p>
+				<p aria-live="polite" dir="auto"></p>
 				<div class="zoom-controls">
 					<button class="gallery-button" type="button" data-zoom="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
 					<button class="gallery-button" type="button" data-zoom="close" aria-label="Close" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
@@ -149,6 +156,6 @@
 				</div>
 			</dialog>
 
-		<script src="assets/js/site.js?v=3"></script>
+		<script src="assets/js/site.js?v=4"></script>
 	</body>
 </html>
