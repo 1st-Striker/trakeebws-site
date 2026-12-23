@@ -117,13 +117,8 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 .site-nav { display: flex; margin-left: auto; gap: clamp(0.75rem, 2.2vw, 2rem); }
 
-.site-nav a,
-.site-nav button {
-	background: none;
-	border: 0;
+.site-nav a {
 	color: inherit;
-	cursor: pointer;
-	font: inherit;
 	font-weight: 500;
 	min-width: 2.75rem;
 	padding: 0.65rem 0;
@@ -131,8 +126,7 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 	text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav button:hover { color: var(--amber-light); }
+.site-nav a:hover { color: var(--amber-light); }
 
 .social-icons { display: flex; margin-right: -0.75rem; }
 
@@ -304,24 +298,6 @@ h3 { font-size: 1.3rem; line-height: 1.3; }
 
 .service-list h3 { margin: 1.25rem 0 0.5rem; }
 .service-list p { color: var(--ink-soft); margin-bottom: 0.5rem; }
-
-/* Pop-up message */
-
-.notice {
-	background: var(--paper);
-	border: 0;
-	border-top: 0.75rem solid var(--amber);
-	border-radius: var(--radius);
-	color: var(--ink);
-	max-width: min(26rem, calc(100vw - 2.5rem));
-	padding: 0;
-	width: 100%;
-}
-
-.notice::backdrop { background: rgba(24, 22, 27, 0.75); }
-/* The space is inside the div, so site.js can tell a press outside it */
-.notice div { padding: 2rem; }
-.notice p { margin: 0.5rem 0 1.5rem; }
 
 /* Contact and footer */
 

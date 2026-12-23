@@ -1,15 +1,3 @@
-// Shop button in the menu: shows the "under construction" message
-(function () {
-	var notice = document.getElementById('shop-notice');
-	document.querySelector('[data-open-shop]').addEventListener('click', function () {
-		notice.showModal();
-	});
-	// The message fills the pop-up, so a press on the pop-up itself is outside it
-	notice.addEventListener('click', function (event) {
-		if (event.target === notice) notice.close();
-	});
-})();
-
 // Gallery: moves on its own in an endless loop. Hold it to stop it, drag or
 // swipe to move it, press a photo to zoom in. Without this file it is still a
 // normal sideways-scrolling strip.
