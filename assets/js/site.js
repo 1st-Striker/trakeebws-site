@@ -185,12 +185,19 @@
 	function show(index) {
 		current = (index + originals.length) % originals.length;
 		var source = originals[current].querySelector('img');
+		var width = source.dataset.zoomWidth;
+		var height = source.dataset.zoomHeight;
+		// A new element each time: a reused one keeps showing the previous photo
+		// until the next has downloaded. The tile's picture fills in meanwhile.
+		var image = new Image(width, height);
+		image.alt = source.alt;
+		image.style.setProperty('--natural', width);
+		image.style.setProperty('--ratio', width / height);
+		image.style.backgroundImage = 'url("' + source.src + '")';
 		// The zoom file is the whole photo, not the part cropped for the tile
-		zoomImage.src = source.dataset.zoom;
-		zoomImage.width = source.dataset.zoomWidth;
-		zoomImage.height = source.dataset.zoomHeight;
-		zoomImage.style.setProperty('--natural', source.dataset.zoomWidth);
-		zoomImage.alt = source.alt;
+		image.src = source.dataset.zoom;
+		zoomImage.replaceWith(image);
+		zoomImage = image;
 		zoomText.textContent = source.alt;
 	}
 
