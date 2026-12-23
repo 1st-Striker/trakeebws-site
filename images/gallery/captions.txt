@@ -1,0 +1,17 @@
+# One line per photo: number = what the photo shows.
+# Shown under the photo when it is zoomed in, and read out by screen readers.
+1 = Model town with a mosque, a school and houses on a black base
+2 = Architectural model of flowing white buildings with palm trees
+3 = Colour-coded human brain model with labelled parts on a stand
+4 = Architectural model of an apartment tower with a pool and gardens
+5 = Prize wheel with coloured cards, and a black and orange duck figure
+6 = Model house with a tiled roof, garden and furnished rooms
+7 = White baby dragon figure with blue eyes
+8 = Architectural model with a white lattice canopy and trees
+9 = Colourful model of a children's play area
+10 = Model of a domed building complex with courtyards
+11 = Full-size katana with a black and white wrapped handle
+12 = Two model vacuum pumps in grey and red
+13 = White 3D printed model car held in a hand
+14 = Model metro station with a train, escalator and ticket gates
+15 = Gold and white site model seen from above

@@ -1,3 +1,21 @@
+Changing the photos
+
+1. Add or replace photos:
+   - Gallery: images/gallery, named 1.jpg to 15.jpg. Gaps in the numbers are fine.
+   - Services: images/services, named 3d-printing.jpg, product-design.jpg and
+     prototyping.jpg.
+   JPG, PNG and WebP work. About 1600 pixels wide or more looks best.
+   Everything in this project is public, so remove the location from phone photos
+   before you add them.
+2. For gallery photos, describe each one in images/gallery/captions.txt.
+3. Run: python tools/update_images.py
+   The website does not change until this has been run and committed.
+   It picks a tile size for each photo, crops it and updates index.html.
+   It needs Python and Pillow (pip install pillow).
+
+Do not edit images/built by hand: the script rewrites it.
+
+
 Directive by HTML5 UP
 html5up.net | @ajlkn
 Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
