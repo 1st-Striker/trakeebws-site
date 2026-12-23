@@ -43,8 +43,8 @@ TILES = {
 }
 # The gallery repeats these blocks. Each one fills both rows, so there are no gaps
 BLOCKS = (
-    ("small", "small"), ("big",), ("wide", "small", "small"), ("tall",),
-    ("small", "small"), ("big",), ("small", "small"),
+    ("big",), ("small", "small"), ("tall",), ("wide", "small", "small"), ("tall",),
+    ("big",), ("tall",), ("small", "small"), ("tall",), ("big",), ("tall",),
 )
 
 
